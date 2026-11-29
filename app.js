@@ -2,7 +2,7 @@
 // CONFIGURACIÓN DE PUNTO FUSIÓN
 // =========================================================================
 // Reemplazá este número por el WhatsApp del local (código país 54 + 9 + área + número, sin + ni espacios)
-const TELEFONO_WHATSAPP = "5491112345678";
+const TELEFONO_WHATSAPP = "1162663352";
 
 // =========================================================================
 // CATÁLOGO DE PRODUCTOS (Editá, agregá o quitá tus productos acá)
