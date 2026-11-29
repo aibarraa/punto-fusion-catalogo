@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punto Fusión | Catálogo Online</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Encabezado -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="brand">
+                <h1>PUNTO FUSIÓN</h1>
+                <p>Perfumes • Accesorios • Ropa • Juguetes y más</p>
+            </div>
+            <button id="btn-abrir-carrito" class="btn-carrito" aria-label="Ver carrito">
+                🛒 Carrito (<span id="contador-carrito">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <!-- Buscador y Filtros -->
+    <section class="filtros-section">
+        <div class="container">
+            <div class="buscador-box">
+                <input type="text" id="input-busqueda" placeholder="🔍 Buscar perfumes, ropa, juguetes, accesorios...">
+            </div>
+            <div class="categorias-tabs" id="contenedor-categorias">
+                <button class="tab-btn active" data-categoria="Todas">Todas</button>
+                <button class="tab-btn" data-categoria="Perfumes">Perfumes</button>
+                <button class="tab-btn" data-categoria="Accesorios">Accesorios</button>
+                <button class="tab-btn" data-categoria="Ropa">Ropa</button>
+                <button class="tab-btn" data-categoria="Juguetes">Juguetes</button>
+                <button class="tab-btn" data-categoria="General">Varios</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catálogo de Productos -->
+    <main class="container">
+        <div id="grid-productos" class="grid-productos">
+            <!-- Los productos se cargan dinámicamente desde app.js -->
+        </div>
+        <p id="mensaje-vacio" class="mensaje-vacio oculto">No se encontraron productos que coincidan con tu búsqueda.</p>
+    </main>
+
+    <!-- Modal / Panel Lateral del Carrito -->
+    <div id="modal-carrito" class="modal-overlay oculto">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2>Tu Pedido</h2>
+                <button id="btn-cerrar-carrito" class="btn-cerrar">&times;</button>
+            </div>
+            
+            <div id="lista-carrito" class="lista-carrito">
+                <p class="carrito-vacio-txt">Tu carrito está vacío.</p>
+            </div>
+
+            <div class="modal-footer">
+                <div class="datos-cliente">
+                    <input type="text" id="cliente-nombre" placeholder="Tu nombre (opcional)">
+                    <select id="metodo-entrega">
+                        <option value="Retiro en el local">Retiro en el local</option>
+                        <option value="Envío a domicilio">Envío a domicilio</option>
+                    </select>
+                </div>
+                <div class="total-row">
+                    <span>Total estimado:</span>
+                    <strong id="total-carrito">$0</strong>
+                </div>
+                <button id="btn-enviar-whatsapp" class="btn-whatsapp" disabled>
+                    📲 Enviar pedido por WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 <strong>Punto Fusión</strong> — Todos los derechos reservados.</p>
+            <p class="footer-sub">Consultá disponibilidad y medios de pago directamente por WhatsApp.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
