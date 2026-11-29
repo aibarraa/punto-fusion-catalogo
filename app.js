@@ -10,7 +10,7 @@ const TELEFONO_WHATSAPP = "1162663352";
 const PRODUCTOS = [
     {
         id: 1,
-        nombre: "Perfume Importado Eau de Parfum 100ml",
+        nombre: "Perfume Importado Eau 100ml",
         categoria: "Perfumes",
         precio: 38500,
         descripcion: "Fragancia intensa de larga duración, presentación en caja sellada.",
