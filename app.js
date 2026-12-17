@@ -4,75 +4,76 @@
 // Reemplazá este número por el WhatsApp del local (código país 54 + 9 + área + número, sin + ni espacios)
 const TELEFONO_WHATSAPP = "5491162663352";
 
+// Link CSV público de Google Sheets
+const URL_CSV_PRODUCTOS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSyhEUPp4hPFNqkwMygah2XZPxhZTTuaAU7oRlYX-sMhOnvwMdfPk0gB39WNNo7581Yqq8wy19eCHg/pub?output=csv";
+
 // =========================================================================
-// CATÁLOGO DE PRODUCTOS (Editá, agregá o quitá tus productos acá)
+// CARGA DE PRODUCTOS DESDE GOOGLE SHEETS
 // =========================================================================
-const PRODUCTOS = [
-    {
-        id: 1,
-        nombre: "Perfume Importado Eau 100ml",
-        categoria: "Perfumes",
-        precio: 38500,
-        descripcion: "Fragancia intensa de larga duración, presentación en caja sellada.",
-        imagen: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 2,
-        nombre: "Reloj Pulsera Acero Inoxidable",
-        categoria: "Accesorios",
-        precio: 24000,
-        descripcion: "Malla metálica ajustable, resistente a salpicaduras.",
-        imagen: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 3,
-        nombre: "Remera Algodón Peinado Unisex",
-        categoria: "Ropa",
-        precio: 14500,
-        descripcion: "Talles S al XXL. Varios colores disponibles.",
-        imagen: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 4,
-        nombre: "Set Bloques de Construcción Didácticos",
-        categoria: "Juguetes",
-        precio: 18900,
-        descripcion: "Incluye 120 piezas encastrables de colores. Ideal +3 años.",
-        imagen: "https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 5,
-        nombre: "Body Splash Floral 250ml",
-        categoria: "Perfumes",
-        precio: 12000,
-        descripcion: "Aroma fresco ideal para uso diario.",
-        imagen: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 6,
-        nombre: "Anteojos de Sol Filtro UV400",
-        categoria: "Accesorios",
-        precio: 15500,
-        descripcion: "Armazón liviano con estuche protector incluido.",
-        imagen: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 7,
-        nombre: "Buzo Canguro Frisado",
-        categoria: "Ropa",
-        precio: 29000,
-        descripcion: "Abrigo suave con capucha y bolsillo delantero.",
-        imagen: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-        id: 8,
-        nombre: "Auto a Control Remoto Recargable",
-        categoria: "Juguetes",
-        precio: 27500,
-        descripcion: "Incluye batería USB y control inalámbrico.",
-        imagen: "https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=600&q=80"
+let PRODUCTOS = [];
+
+function parsearLineaCSV(linea) {
+    const resultado = [];
+    let actual = "";
+    let entreComillas = false;
+
+    for (let i = 0; i < linea.length; i++) {
+        const char = linea[i];
+        if (char === '"') {
+            if (entreComillas && linea[i + 1] === '"') {
+                actual += '"';
+                i++;
+            } else {
+                entreComillas = !entreComillas;
+            }
+        } else if (char === "," && !entreComillas) {
+            resultado.push(actual.trim());
+            actual = "";
+        } else {
+            actual += char;
+        }
     }
-];
+    resultado.push(actual.trim());
+    return resultado;
+}
+
+async function cargarProductosDesdeCSV() {
+    try {
+        const respuesta = await fetch(URL_CSV_PRODUCTOS);
+        const texto = await respuesta.text();
+        const lineas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
+
+        if (lineas.length <= 1) {
+            PRODUCTOS = [];
+            renderizarProductos();
+            return;
+        }
+
+        const encabezados = parsearLineaCSV(lineas[0]).map(h => h.toLowerCase());
+
+        PRODUCTOS = lineas.slice(1).map((linea, idx) => {
+            const cols = parsearLineaCSV(linea);
+            const fila = {};
+            encabezados.forEach((campo, i) => {
+                fila[campo] = cols[i] ?? "";
+            });
+
+            return {
+                id: Number(fila.id) || idx + 1,
+                nombre: fila.nombre || "Producto sin nombre",
+                categoria: fila.categoria || "General",
+                precio: Number(String(fila.precio).replace(/[^\d.-]/g, "")) || 0,
+                descripcion: fila.descripcion || "",
+                imagen: fila.imagen || ""
+            };
+        });
+
+        renderizarProductos();
+    } catch (error) {
+        console.error("Error al cargar productos desde CSV:", error);
+        mensajeVacio.classList.remove("oculto");
+    }
+}
 
 // =========================================================================
 // LÓGICA DEL CATÁLOGO Y CARRITO
@@ -241,4 +242,4 @@ modalCarrito.addEventListener("click", (e) => {
 btnEnviarWhatsapp.addEventListener("click", enviarPedidoWhatsApp);
 
 // Inicializar
-renderizarProductos();
+cargarProductosDesdeCSV();
